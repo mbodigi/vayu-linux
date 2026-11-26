@@ -64,6 +64,13 @@ grep -rlI "$H/.local/bin/" "$S/home" | xargs -r sed -i "s#$H/.local/bin/#/usr/lo
 sed -i '/^# qBittorrent on tag 9/,/^exec_once=.*qbittorrent/d' "$S/home/.config/mango/config.conf"
 # nothing Claude-related ships: drop its link handler from the default apps
 sed -i '/claude/Id' "$S/home/.config/mimeapps.list"
+# private, unpublished projects stay on this machine; their patterns live in git-ignored private/no-ship.txt
+noship=private/no-ship.txt
+if [[ -s $noship ]]; then
+    for f in "$S/home/.config/mango/config.conf" "$S/home/.config/mango/conf.d/windowrules.conf"; do
+        grep -viE -f "$noship" "$f" > "$f.tmp" || true; mv "$f.tmp" "$f"
+    done
+fi
 grep -q shell-firstlogin "$S/home/.config/mango/config.conf" ||
     printf '\n# first login of a new user: dconf settings (fonts, theme, Celluloid)\nexec_once=/usr/local/bin/shell-firstlogin\n' >> "$S/home/.config/mango/config.conf"
 grep -rlI "$H" "$S/home" | xargs -r sed -i "s#$H#@HOME@#g"
@@ -145,6 +152,9 @@ sort -u -o "$S/packages.txt" "$S/packages.txt"
 # ---------- secret check ----------
 if grep -rIlE 'BEGIN (OPENSSH|RSA|EC) PRIVATE|psk=|password=|Login Data|cookies.sqlite|gh[pousr]_[A-Za-z0-9]{20,}' "$S"; then
     echo "!! possible secrets above, stopping" >&2; exit 1
+fi
+if [[ -s $noship ]] && grep -rIliE -f "$noship" "$S"; then
+    echo "!! private project traces above (private/no-ship.txt), stopping" >&2; exit 1
 fi
 
 echo "snapshot updated: $(wc -l < "$S/packages.txt") packages; review with git diff"
