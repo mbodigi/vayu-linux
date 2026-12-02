@@ -18,6 +18,8 @@ alias ll='ls -lh --group-directories-first'
 alias la='ls -lhA --group-directories-first'
 alias ..='cd ..'
 alias ...='cd ../..'
+# update everything: system packages (shows the list, asks y/N), then Flatpak apps and runtimes
+alias update='sudo dnf upgrade --refresh && flatpak update'
 
 
 # --- prompt colors: palette 4 (primary) and 5 (secondary) from the matugen Ghostty theme,
