@@ -1,8 +1,14 @@
 # ble.sh settings (loaded by ble.sh itself)
 
-# Tab accepts the gray suggestion when one is showing (like fish); with no suggestion it completes as usual.
-# Right arrow / End still accept it too.
-ble-bind -m auto_complete -f TAB auto_complete/insert
+# Like fish: Tab completes (Tab again walks the menu). The gray suggestion is taken with Right, End or Ctrl+F
+# (whole line) or Alt+Right (one word): ble.sh's own defaults, so Tab isn't bound here.
+
+# Up/Down: earlier commands containing what's typed (fish's history search); on an empty line, plain history.
+# Up/Down keep stepping through matches, Enter runs the shown command, any other key goes back to editing.
+ble-bind -m emacs -f up   'history-search-backward substr:empty=history-move:hide-status:point=end'
+ble-bind -m emacs -f down 'history-search-forward substr:empty=history-move:hide-status:point=end'
+ble-bind -m nsearch -f RET nsearch/accept-line
+ble-bind -m nsearch -f C-m nsearch/accept-line
 
 # Colors: terminal palette numbers, so they follow the matugen Ghostty theme
 # (4 primary, 5 secondary, 6 tertiary, 7 text, 8 dim; 1 red stays fixed for errors)
