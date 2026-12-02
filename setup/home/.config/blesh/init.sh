@@ -2,6 +2,8 @@
 
 # Tab does what Right does: takes the gray suggestion when one is showing (cursor at the end); with no
 # suggestion it completes as usual. Right, End, Ctrl+F also take it; Alt+Right takes one word.
+# the Tab key arrives as C-i; TAB is ble.sh's other name for it (both are bound, as in ble.sh's own defaults)
+ble-bind -m auto_complete -f C-i 'auto_complete/@end insert'
 ble-bind -m auto_complete -f TAB 'auto_complete/@end insert'
 
 # Up/Down: earlier commands containing what's typed (fish's history search); on an empty line, plain history.
