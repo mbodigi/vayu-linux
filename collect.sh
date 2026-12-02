@@ -129,10 +129,12 @@ cp /var/cache/shell-greeter/wallpaper "$P/greeter-cache/"
 #   docs, AWS libraries, installer leftovers (Stratis, kexec), company logins (sssd), the crash reporter, USB writer
 machine_only='^(gpg-pubkey|libreoffice|python3-markitdown$|python3-magika$|python3-onnxruntime$|onnx-libs$|cpuinfo$|python3-flatbuffers$|python3-markdownify$|python3-click$|python3-protobuf$'
 machine_only+='|qemu|libvirt|python3-libvirt|virt-|edk2|swtpm|seabios|ipxe|sgabios|spice-|virtualbox-guest|open-vm-tools|hyperv-'
-machine_only+='|golang|gcc|cpp$|annobin|pandoc|nodejs24-docs$|glibc-devel$|kernel-headers$|libxcrypt-devel$'
+machine_only+='|golang|gcc-|cpp$|annobin|pandoc|nodejs24-docs$|glibc-devel$|kernel-headers$|libxcrypt-devel$'
 machine_only+='|python3-boto3$|python3-botocore$|python3-s3transfer$|python3-jmespath$'
 machine_only+='|stratis|python3-dbus-client-gen$|python3-dbus-python-client-gen$|python3-dbus-signature-pyparsing$|python3-into-dbus-python$|python3-justbases$|python3-justbytes$|kexec-tools$'
-machine_only+='|sssd|abrt|python3-abrt|libreport|python3-libreport|satyr|python3-satyr|mediawriter$|clang-tools-extra$)'
+machine_only+='|sssd|abrt|python3-abrt|libreport|python3-libreport|satyr|python3-satyr|mediawriter$|clang-tools-extra$'
+# the Rust toolchain ships (Vayu builds in Rust); its 690 MB offline docs and this PC's clangd leftovers don't
+machine_only+='|rust-doc$|clang-libs$|clang-resource-filesystem$)'
 rpm -qa --qf '%{NAME}\n' | grep -vE "$machine_only" | sort -u > "$S/packages.txt"
 # every name must be installable from the repos the installer uses
 avail=$(mktemp)
@@ -144,7 +146,7 @@ if [ -n "$missing" ]; then
 fi
 rm -f "$avail"
 # the installer must also be able to reach the network on any machine
-for p in NetworkManager NetworkManager-wifi NetworkManager-config-connectivity-fedora wpa_supplicant iwlwifi-mvm-firmware policycoreutils-python-utils; do
+for p in NetworkManager NetworkManager-wifi NetworkManager-config-connectivity-fedora wpa_supplicant iwlwifi-mvm-firmware policycoreutils-python-utils clippy rustfmt; do
     grep -qx "$p" "$S/packages.txt" || echo "$p" >> "$S/packages.txt"
 done
 sort -u -o "$S/packages.txt" "$S/packages.txt"
