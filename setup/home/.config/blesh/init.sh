@@ -1,7 +1,8 @@
 # ble.sh settings (loaded by ble.sh itself)
 
-# Like fish: Tab completes (Tab again walks the menu). The gray suggestion is taken with Right, End or Ctrl+F
-# (whole line) or Alt+Right (one word): ble.sh's own defaults, so Tab isn't bound here.
+# Tab does what Right does: takes the gray suggestion when one is showing (cursor at the end); with no
+# suggestion it completes as usual. Right, End, Ctrl+F also take it; Alt+Right takes one word.
+ble-bind -m auto_complete -f TAB 'auto_complete/@end insert'
 
 # Up/Down: earlier commands containing what's typed (fish's history search); on an empty line, plain history.
 # Up/Down keep stepping through matches, Enter runs the shown command, any other key goes back to editing.
